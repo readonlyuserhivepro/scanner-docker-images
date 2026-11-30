@@ -480,7 +480,7 @@ services:
       gvmd:
         condition: service_started
   outboundagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.25
+    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.26
     restart: always
     volumes:
       - shared-data:/shared:z
