@@ -312,7 +312,6 @@ services:
     volumes:
       - psql_data_vol:/var/lib/postgresql
       - psql_socket_vol:/var/run/postgresql
-
   gsad:
     image: ${REGISTRY}/containerized-scanner-bundles/gsad:27.5.0
     profiles:
@@ -329,7 +328,6 @@ services:
     depends_on:
       gvmd:
         condition: service_started
-
   configure-openvas:
     image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.50.24
     restart: on-failure
@@ -449,7 +447,7 @@ services:
     depends_on:
       - pg-gvm
   ovasagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/ovasagent:2.3.6
+    image: ${REGISTRY}/containerized-scanner-bundles/ovasagent:2.3.7
     restart: always
     profiles:
       - hvs
