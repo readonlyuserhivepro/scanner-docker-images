@@ -480,7 +480,7 @@ services:
       gvmd:
         condition: service_started
   outboundagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:1.0.14787-dev-0283fc60-0283fc609fa22ec9dbc6c004daa7238b175ee889
+    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:1.0.14805-dev-f72ac458-f72ac458c277609e183a9c86a501d999ca298ac4
     restart: always
     profiles:
       - outboundagent
