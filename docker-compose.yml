@@ -1,6 +1,6 @@
 services:
   bas-agent:
-    image: ${REGISTRY}/containerized-scanner-bundles/bas-agent:2.0.17
+    image: ${REGISTRY}/containerized-scanner-bundles/bas-agent:2.0.18
     restart: unless-stopped
     profiles:
       - basagent
@@ -419,7 +419,7 @@ services:
     depends_on:
       - pg-gvm
   ovasagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/ovasagent:2.3.6
+    image: ${REGISTRY}/containerized-scanner-bundles/ovasagent:2.3.7
     restart: always
     profiles:
       - hvs
@@ -452,7 +452,7 @@ services:
       gvmd:
         condition: service_started
   outboundagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.25
+    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.28
     restart: always
     volumes:
       - shared-data:/shared:z
