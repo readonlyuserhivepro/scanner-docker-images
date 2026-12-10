@@ -392,6 +392,10 @@ services:
     depends_on:
       vulnerability-tests:
         condition: service_completed_successfully
+      notus-data:
+        condition: service_completed_successfully
+      gpg-data:
+        condition: service_completed_successfully
       configure-openvas:
         condition: service_completed_successfully
     networks:
@@ -425,6 +429,10 @@ services:
       configure-openvas:
         condition: service_completed_successfully
       vulnerability-tests:
+        condition: service_completed_successfully
+      notus-data:
+        condition: service_completed_successfully
+      gpg-data:
         condition: service_completed_successfully
   gvm-tools:
     image: ${REGISTRY}/containerized-scanner-bundles/gvm-tools
@@ -462,20 +470,16 @@ services:
       HOST_IP: "${HOST_IP}"
       # SPRING_PROFILES_ACTIVE:"production" // For Setting the ACTIVE PROFILE
     volumes:
-      - vt_data_vol:/var/lib/openvas/plugins:z
-      - notus_data_vol:/var/lib/notus:z
-      - gvmd_data_vol:/var/lib/gvm:z
-      - scap_data_vol:/var/lib/gvm/scap-data:z
-      - cert_data_vol:/var/lib/gvm/cert-data:z
-      - type: volume
-        source: data_objects_vol
-        target: /var/lib/gvm/data-objects/gvmd
-        volume:
-          subpath: "22.04"
-      - gvmd_socket_vol:/run/gvmd:z
-      - ospd_openvas_socket_vol:/run/ospd:z
-      - shared-data:/shared:z
-      - ovasagent_vol:/data/kronos/ovasagent/data:z
+      - vt_data_vol:/var/lib/openvas/plugins
+      - notus_data_vol:/var/lib/notus
+      - gvmd_data_vol:/var/lib/gvm
+      - scap_data_vol:/var/lib/gvm/scap-data
+      - cert_data_vol:/var/lib/gvm/cert-data
+      - data_objects_vol:/var/lib/gvm/data-objects/gvmd
+      - gvmd_socket_vol:/run/gvmd
+      - ospd_openvas_socket_vol:/run/ospd
+      - shared-data:/shared
+      - ovasagent_vol:/data/kronos/ovasagent/data
     depends_on:
       gvmd:
         condition: service_started
