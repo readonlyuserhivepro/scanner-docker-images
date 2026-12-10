@@ -475,7 +475,11 @@ services:
       - gvmd_data_vol:/var/lib/gvm
       - scap_data_vol:/var/lib/gvm/scap-data
       - cert_data_vol:/var/lib/gvm/cert-data
-      - data_objects_vol:/var/lib/gvm/data-objects/gvmd
+      - type: volume
+        source: data_objects_vol
+        target: /var/lib/gvm/data-objects/gvmd
+        volume:
+          subpath: "22.04"
       - gvmd_socket_vol:/run/gvmd
       - ospd_openvas_socket_vol:/run/ospd
       - shared-data:/shared
