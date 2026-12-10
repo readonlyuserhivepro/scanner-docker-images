@@ -392,10 +392,6 @@ services:
     depends_on:
       vulnerability-tests:
         condition: service_completed_successfully
-      notus-data:
-        condition: service_completed_successfully
-      gpg-data:
-        condition: service_completed_successfully
       configure-openvas:
         condition: service_completed_successfully
     networks:
@@ -429,10 +425,6 @@ services:
       configure-openvas:
         condition: service_completed_successfully
       vulnerability-tests:
-        condition: service_completed_successfully
-      notus-data:
-        condition: service_completed_successfully
-      gpg-data:
         condition: service_completed_successfully
   gvm-tools:
     image: ${REGISTRY}/containerized-scanner-bundles/gvm-tools
