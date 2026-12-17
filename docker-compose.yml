@@ -1,6 +1,6 @@
 services:
   bas-agent:
-    image: ${REGISTRY}/containerized-scanner-bundles/bas-agent:2.0_linux-5e2a5894
+    image: ${REGISTRY}/containerized-scanner-bundles/bas-agent:2.0_linux-2649214c
     restart: unless-stopped
     profiles:
       - basagent
