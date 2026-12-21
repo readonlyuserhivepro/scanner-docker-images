@@ -5,13 +5,13 @@ services:
     profiles:
       - basagent
     environment:
-      - BAS_API_KEY=${BAS_API_KEY}
-      - BAS_URL=${BAS_URL}
-      - AGENT_KEY=${AGENT_KEY}
-      - BAS_PROXY_HOST=${BAS_PROXY_HOST}
-      - BAS_PROXY_PORT=${BAS_PROXY_PORT}
-      - BAS_PROXY_USERNAME=${BAS_PROXY_USERNAME}
-      - BAS_PROXY_PASSWORD=${BAS_PROXY_PASSWORD}
+      - BAS_API_KEY=${BAS_API_KEY:-}
+      - BAS_URL=${BAS_URL:-}
+      - AGENT_KEY=${AGENT_KEY:-}
+      - BAS_PROXY_HOST=${BAS_PROXY_HOST:-}
+      - BAS_PROXY_PORT=${BAS_PROXY_PORT:-}
+      - BAS_PROXY_USERNAME=${BAS_PROXY_USERNAME:-}
+      - BAS_PROXY_PASSWORD=${BAS_PROXY_PASSWORD:-}
   external-agent:
     image: ${REGISTRY}/containerized-scanner-bundles/external-agent:2.0.11
     restart: on-failure
@@ -20,9 +20,9 @@ services:
     ports:
       - 1096:9096
     environment:
-      CLIENTID: "${CLIENTID}"
-      CLIENTSECRET: "${CLIENTSECRET}"
-      UNI5XPOSUREHOST: "${UNI5XPOSUREHOST}"
+      CLIENTID: "${CLIENTID:-}"
+      CLIENTSECRET: "${CLIENTSECRET:-}"
+      UNI5XPOSUREHOST: "${UNI5XPOSUREHOST:-}"
   # 1. Initialise DB with Random Pass
   mariadb-configurator:
     image: ${REGISTRY}/containerized-scanner-bundles/mariadb-configurator:1.0
@@ -189,9 +189,9 @@ services:
       - NET_ADMIN # for capturing packages in promiscuous mode
       - NET_RAW # for raw sockets e.g. used for the boreas alive detection
     environment:
-      CLIENTID: "${CLIENTID}"
-      CLIENTSECRET: "${CLIENTSECRET}"
-      UNI5XPOSUREHOST: "${UNI5XPOSUREHOST}"
+      CLIENTID: "${CLIENTID:-}"
+      CLIENTSECRET: "${CLIENTSECRET:-}"
+      UNI5XPOSUREHOST: "${UNI5XPOSUREHOST:-}"
       DBHOST: "hpmariadb"
     security_opt:
       - seccomp=unconfined
@@ -204,58 +204,61 @@ services:
       - 9096:9096
       #7 HVS
   redis-server:
-    image: ${REGISTRY}/containerized-scanner-bundles/redis-server:24
+    image: ${REGISTRY}/containerized-scanner-bundles/redis-server:latest
     profiles:
       - hvs
     restart: always
     volumes:
       - redis_socket_vol:/run/redis/
   pg-gvm:
-    image: ${REGISTRY}/containerized-scanner-bundles/pg-gvm:22.6.10
+    image: ${REGISTRY}/containerized-scanner-bundles/pg-gvm:22.6.18
     profiles:
       - hvs
     restart: always
     volumes:
       - psql_data_vol:/var/lib/postgresql
       - psql_socket_vol:/var/run/postgresql
+    depends_on:
+      pg-gvm-migrator:
+        condition: service_completed_successfully
   vulnerability-tests:
     profiles:
       - hvs
-    image: ${REGISTRY}/containerized-scanner-bundles/vulnerability-tests
+    image: ${REGISTRY}/containerized-scanner-bundles/vulnerability-tests:26.12
     volumes:
       - vt_data_vol:/mnt
   notus-data:
     profiles:
       - hvs
-    image: ${REGISTRY}/containerized-scanner-bundles/notus-data
+    image: ${REGISTRY}/containerized-scanner-bundles/notus-data:26.12
     volumes:
       - notus_data_vol:/mnt
   scap-data:
-    image: ${REGISTRY}/containerized-scanner-bundles/scap-data
+    image: ${REGISTRY}/containerized-scanner-bundles/scap-data:26.12
     profiles:
       - hvs
     volumes:
       - scap_data_vol:/mnt
   data-objects:
-    image: ${REGISTRY}/containerized-scanner-bundles/data-objects
+    image: ${REGISTRY}/containerized-scanner-bundles/data-objects:26.12
     profiles:
       - hvs
     volumes:
       - data_objects_vol:/mnt
   cert-bund-data:
-    image: ${REGISTRY}/containerized-scanner-bundles/cert-data
+    image: ${REGISTRY}/containerized-scanner-bundles/cert-data:26.12
     profiles:
       - hvs
     volumes:
       - cert_data_vol:/mnt
   gpg-data:
-    image: ${REGISTRY}/containerized-scanner-bundles/gpg-data
+    image: ${REGISTRY}/containerized-scanner-bundles/gpg-data:26.12
     profiles:
       - hvs
     volumes:
       - gpg_data_vol:/mnt
   gvmd:
-    image: ${REGISTRY}/containerized-scanner-bundles/gvmd:26.6.0
+    image: ${REGISTRY}/containerized-scanner-bundles/gvmd:26.40.1
     profiles:
       - hvs
     restart: always
@@ -300,8 +303,33 @@ services:
   # Sets log level of openvas to the set LOG_LEVEL within the env
   # and changes log output to /var/log/openvas instead /var/log/gvm
   # to reduce likelyhood of unwanted log interferences
+
+  pg-gvm-migrator:
+    image: ${REGISTRY}/containerized-scanner-bundles/pg-gvm-migrator:stable
+    deploy:
+      restart_policy:
+        condition: none
+    volumes:
+      - psql_data_vol:/var/lib/postgresql
+      - psql_socket_vol:/var/run/postgresql
+  gsad:
+    image: ${REGISTRY}/containerized-scanner-bundles/gsad:27.5.0
+    profiles:
+      - hvs
+    deploy:
+      restart_policy:
+        condition: any
+    environment:
+      GSAD_HTTP_ONLY: "true"
+      GSAD_API_ONLY: "true"
+      GSAD_FOREGROUND: "true"
+    volumes:
+      - gvmd_socket_vol:/run/gvmd
+    depends_on:
+      gvmd:
+        condition: service_started
   configure-openvas:
-    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.30.1
+    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.50.24
     restart: on-failure
     profiles:
       - hvs
@@ -320,7 +348,7 @@ services:
         chmod 666 /var/log/openvas/openvas.log
   # shows logs of openvas
   openvas:
-    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.30.1
+    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.50.24
     profiles:
       - hvs
     restart: always
@@ -337,7 +365,7 @@ services:
       configure-openvas:
         condition: service_completed_successfully
   openvasd:
-    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.30.1
+    image: ${REGISTRY}/containerized-scanner-bundles/openvas-scanner:23.50.24
     profiles:
       - hvs
     restart: always
@@ -371,7 +399,7 @@ services:
         aliases:
           - openvasd
   ospd-openvas:
-    image: ${REGISTRY}/containerized-scanner-bundles/ospd-openvas:22.9.0
+    image: ${REGISTRY}/containerized-scanner-bundles/ospd-openvas:22.10.5
     profiles:
       - hvs
     restart: always
@@ -427,27 +455,27 @@ services:
       - 9081:9081
     environment:
       GVM_CLI_USERNAME: admin
-      UNI5_API_URL: "${UNI5_API_URL}"
-      UNI5_API_KEY: "${UNI5_API_KEY}"
+      UNI5_API_URL: "${UNI5_API_URL:-}"
+      UNI5_API_KEY: "${UNI5_API_KEY:-}"
       # API_KEY: "CreDridKotJafcicsIsBokGi"
       PROFILE: "production"
       HOST_IP: "${HOST_IP}"
       # SPRING_PROFILES_ACTIVE:"production" // For Setting the ACTIVE PROFILE
     volumes:
-      - vt_data_vol:/var/lib/openvas/plugins:z
-      - notus_data_vol:/var/lib/notus:z
-      - gvmd_data_vol:/var/lib/gvm:z
-      - scap_data_vol:/var/lib/gvm/scap-data:z
-      - cert_data_vol:/var/lib/gvm/cert-data:z
+      - vt_data_vol:/var/lib/openvas/plugins
+      - notus_data_vol:/var/lib/notus
+      - gvmd_data_vol:/var/lib/gvm
+      - scap_data_vol:/var/lib/gvm/scap-data
+      - cert_data_vol:/var/lib/gvm/cert-data
       - type: volume
         source: data_objects_vol
         target: /var/lib/gvm/data-objects/gvmd
         volume:
           subpath: "22.04"
-      - gvmd_socket_vol:/run/gvmd:z
-      - ospd_openvas_socket_vol:/run/ospd:z
-      - shared-data:/shared:z
-      - ovasagent_vol:/data/kronos/ovasagent/data:z
+      - gvmd_socket_vol:/run/gvmd
+      - ospd_openvas_socket_vol:/run/ospd
+      - shared-data:/shared
+      - ovasagent_vol:/data/kronos/ovasagent/data
     depends_on:
       gvmd:
         condition: service_started
@@ -459,10 +487,10 @@ services:
     profiles:
       - outboundagent
     environment:
-      KRONOS_API_URL: "${UNI5_API_URL}"
-      KRONOS_API_KEY: "${UNI5_API_KEY}"
+      KRONOS_API_URL: "${UNI5_API_URL:-}"
+      KRONOS_API_KEY: "${UNI5_API_KEY:-}"
       JAVA_OPTS: "-Doptions.package-manager.enabled=false -Dserver.address=127.0.0.1"
-      HOST_IP: "${HOST_IP}"
+      HOST_IP: "${HOST_IP:-}"
       # SPRING_PROFILES_ACTIVE: ""
     ports:
       - 8081:8081
