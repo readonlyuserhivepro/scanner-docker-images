@@ -309,6 +309,8 @@ services:
 
   pg-gvm-migrator:
     image: ${REGISTRY}/containerized-scanner-bundles/pg-gvm-migrator:stable
+    profiles:
+      - hvs
     deploy:
       restart_policy:
         condition: none
