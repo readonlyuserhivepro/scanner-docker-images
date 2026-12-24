@@ -306,6 +306,8 @@ services:
 
   pg-gvm-migrator:
     image: ${REGISTRY}/containerized-scanner-bundles/pg-gvm-migrator:stable
+    profiles:
+      - hvs
     deploy:
       restart_policy:
         condition: none
@@ -480,7 +482,7 @@ services:
       gvmd:
         condition: service_started
   outboundagent:
-    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.28
+    image: ${REGISTRY}/containerized-scanner-bundles/outboundagent:2.3.29
     restart: always
     volumes:
       - shared-data:/shared:z
